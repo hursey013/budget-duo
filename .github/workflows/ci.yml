@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    branches: [master]
 
 permissions:
   contents: read
@@ -11,13 +10,40 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '16.20.2'
+          node-version-file: .nvmrc
           cache: npm
-      - run: test "$(npm --version)" = 8.19.4
-      - run: npm ci --legacy-peer-deps --no-audit --no-fund
-      - run: npm test -- --watchAll=false --runInBand
+          cache-dependency-path: |
+            package-lock.json
+            tools/firebase-emulators/package-lock.json
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - run: npm ci --prefix tools/firebase-emulators
+      - run: npm audit --audit-level=high
+      - run: npm audit --prefix tools/firebase-emulators --audit-level=high
+      - run: npm test
       - run: npm run build
       - run: test -f build/index.html
+
+  emulator-browser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tools/firebase-emulators/package-lock.json
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --global npm@11.19.1
+      - run: npm ci
+      - run: npm run setup:emulator
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run test:e2e

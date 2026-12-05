@@ -2,87 +2,66 @@
   "name": "budget-duo",
   "version": "0.1.0",
   "private": true,
-  "dependencies": {
-    "@fortawesome/fontawesome-svg-core": "^1.2.28",
-    "@fortawesome/free-brands-svg-icons": "^5.13.0",
-    "@fortawesome/free-regular-svg-icons": "^5.13.0",
-    "@fortawesome/free-solid-svg-icons": "^5.13.0",
-    "@fortawesome/react-fontawesome": "^0.1.9",
-    "dinero.js": "^1.8.1",
-    "firebase": "^7.12.0",
-    "react": "^16.13.1",
-    "react-dom": "^16.13.1",
-    "react-firebaseui": "^4.1.0",
-    "react-minimal-pie-chart": "^5.0.2",
-    "react-number-format": "^4.4.1",
-    "react-range": "^1.5.3",
-    "react-redux": "^7.2.0",
-    "react-router-dom": "^5.1.2",
-    "react-scripts": "^4.0.3",
-    "react-transition-group": "^1.2.1",
-    "redux": "^4.0.5",
-    "redux-thunk": "^2.3.0",
-    "styled-components": "^4.4.1",
-    "styled-spinkit": "^1.1.0",
-    "tailwind.macro": "^1.0.0-alpha.10",
-    "tailwindcss": "^1.2.0"
-  },
-  "devDependencies": {
-    "enzyme": "^3.11.0",
-    "enzyme-adapter-react-16": "^1.15.2",
-    "eslint-config-prettier": "^6.10.1",
-    "eslint-plugin-prettier": "^3.1.2",
-    "http-proxy-middleware": "3.0.11",
-    "husky": "^3.1.0",
-    "lint-staged": "^9.5.0",
-    "prettier": "^1.19.1",
-    "react-test-renderer": "^16.13.1",
-    "redux-devtools": "^3.5.0"
+  "type": "module",
+  "packageManager": "npm@11.19.1",
+  "engines": {
+    "node": "24.22.3",
+    "npm": "11.19.1"
   },
   "scripts": {
-    "prestart": "npm run tailwind:css",
-    "start": "react-scripts start",
-    "setup:emulator": "npm ci --prefix tools/firebase-emulators --no-audit --no-fund && node tools/firebase-emulators/run.js setup:emulators:database",
+    "start": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "setup:emulator": "npm ci --prefix tools/firebase-emulators && node tools/firebase-emulators/run.js setup:emulators:database",
     "start:emulator": "node tools/firebase-emulators/run.js emulators:exec --only auth,database --project demo-budget-duo \"npm start\"",
     "start:emulator:preview": "node tools/firebase-emulators/run.js --preview emulators:exec --only auth,database --project demo-budget-duo \"npm start\"",
-    "prebuild": "npm run tailwind:css",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject",
-    "tailwind:css": "tailwind build src/css/tailwind.src.css -c src/tailwind.js -o src/tailwind.css"
+    "test": "vitest run",
+    "test:e2e": "node tools/firebase-emulators/run.js --preview emulators:exec --only auth,database --project demo-budget-duo \"playwright test\"",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173 --strictPort"
   },
-  "prettier": {
-    "printWidth": 80,
-    "singleQuote": true,
-    "trailingComma": "none"
+  "dependencies": {
+    "@firebase-oss/ui-core": "7.1.0",
+    "@firebase-oss/ui-react": "7.1.0",
+    "@fortawesome/fontawesome-svg-core": "^7.3.1",
+    "@fortawesome/free-brands-svg-icons": "^7.3.1",
+    "@fortawesome/free-regular-svg-icons": "^7.3.1",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
+    "@fortawesome/react-fontawesome": "^3.5.0",
+    "dinero.js": "^1.9.1",
+    "firebase": "12.19.0",
+    "prop-types": "^15.8.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-minimal-pie-chart": "^9.1.3",
+    "react-number-format": "^5.4.5",
+    "react-range": "^1.10.0",
+    "react-redux": "^9.3.1",
+    "react-router-dom": "^7.18.7",
+    "react-transition-group": "^4.4.5",
+    "redux": "^5.0.1",
+    "redux-thunk": "^3.1.0",
+    "styled-components": "^6.7.0"
   },
-  "husky": {
-    "hooks": {
-      "pre-commit": "lint-staged"
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@vitejs/plugin-react": "^6.3.1",
+    "http-proxy-middleware": "^4.2.2",
+    "jsdom": "^31.0.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.13.7"
+    },
+    "@firebase-oss/ui-core": {
+      "zod": "4.6.7"
+    },
+    "@firebase-oss/ui-react": {
+      "zod": "4.6.7"
     }
-  },
-  "lint-staged": {
-    "src/**/*.{js,jsx,ts,tsx,json,css,scss,md}": [
-      "prettier --write",
-      "git add"
-    ]
-  },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "plugin:prettier/recommended"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
   }
 }

@@ -28,4 +28,5 @@ yarn-error.log*
 .firebase
 firebase-debug.log*
 database-debug.log*
-/src/tailwind.css
+/playwright-report/
+/test-results/
