@@ -9,7 +9,7 @@ import * as firebaseui from 'firebaseui';
 import { WaveLoading } from 'styled-spinkit';
 
 import { withFirebase } from './Firebase';
-import EmulatorSignIn from './EmulatorSignIn';
+import EmailSignIn from './EmailSignIn';
 import { isDirty, isRedirect } from '../actions/session';
 import { ReactComponent as Logo } from '../images/logo.svg';
 
@@ -37,10 +37,6 @@ class SignIn extends Component {
     }
     const { expenses, incomes, split, session } = state;
 
-    if (!session.isRedirect && Object.keys(incomes).length < 1) {
-      this.props.history.push('/');
-    }
-
     if (!session.isRedirect) {
       localStorage.setItem(
         'budgetDuoState',
@@ -62,11 +58,7 @@ class SignIn extends Component {
   uiConfig = {
     signInOptions: [
       this.props.firebase.auth.GoogleAuthProvider.PROVIDER_ID,
-      this.props.firebase.auth.TwitterAuthProvider.PROVIDER_ID,
-      {
-        provider: this.props.firebase.auth.EmailAuthProvider.PROVIDER_ID,
-        requireDisplayName: false
-      }
+      this.props.firebase.auth.TwitterAuthProvider.PROVIDER_ID
     ],
     credentialHelper: firebaseui.auth.CredentialHelper.NONE,
     callbacks: {
@@ -97,8 +89,8 @@ class SignIn extends Component {
           </h1>
         </Link>
         {state.session.isRedirect && <WaveLoading color="#fff" />}
-        {firebase.isEmulator ? (
-          <EmulatorSignIn
+        {!state.session.isRedirect && (
+          <EmailSignIn
             firebase={firebase}
             budget={{ expenses, incomes, split }}
             onSuccess={createdAccount => {
@@ -108,7 +100,8 @@ class SignIn extends Component {
               history.push('/');
             }}
           />
-        ) : (
+        )}
+        {!firebase.isEmulator && (
           <AuthContainer isRedirect={state.session.isRedirect}>
             <StyledFirebaseAuth
               uiConfig={this.uiConfig}
