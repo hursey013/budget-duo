@@ -1,3 +1,4 @@
+import { isDirty } from './session';
 import { SAMPLE } from '../constants/sample';
 import { receiveIncomes } from './incomes';
 import { receiveExpenses } from './expenses';
@@ -7,8 +8,7 @@ import { arrayToFirebaseObject } from '../helpers';
 export const handleFirebaseData = (uid, firebase) => {
   return (dispatch, getState) => {
     return firebase
-      .user(uid)
-      .once('value')
+      .readBudget(uid)
       .then(snapshot => {
         const { authUser } = getState().session;
         if (!authUser || authUser.uid !== uid) {
@@ -36,7 +36,15 @@ export const handleFirebaseData = (uid, firebase) => {
   };
 };
 
+export const restoreGuestBudget = ({ incomes, expenses, split }) => dispatch => {
+  dispatch(receiveIncomes(incomes ?? {}));
+  dispatch(receiveExpenses(expenses ?? {}));
+  dispatch(split ? receiveSplit(split) : resetSplit());
+  dispatch(isDirty(true));
+};
+
 export const handleSampleData = firebase => (dispatch, getState) => {
+  dispatch(isDirty(false));
   dispatch(resetSplit());
   dispatch(receiveIncomes(arrayToFirebaseObject(SAMPLE.incomes, firebase)));
   dispatch(

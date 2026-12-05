@@ -1,8 +1,5 @@
-import tw from 'tailwind.macro';
-import styled from 'styled-components/macro';
+import styled from 'styled-components';
 
-const Label = styled.div`
-  ${tw`text-teal uppercase text-xs font-bold`}
-`;
+const Label = styled.span.attrs({ className: 'text-teal uppercase text-xs font-bold' })``;
 
 export default Label;

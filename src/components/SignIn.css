@@ -1,0 +1,125 @@
+.signin-page {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  color: white;
+}
+
+.signin-logo {
+  margin-bottom: 24px;
+}
+
+.signin-logo a {
+  display: block;
+}
+
+.signin-page :is(a, button, input):focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
+
+.signin-chooser {
+  display: grid;
+  gap: 15px;
+  justify-items: center;
+  width: 100%;
+}
+
+.signin-page .signin-provider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: min(100%, 220px);
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 2px;
+  box-shadow: 0 2px 2px rgb(0 0 0 / 14%), 0 3px 1px -2px rgb(0 0 0 / 20%), 0 1px 5px rgb(0 0 0 / 12%);
+  color: white;
+  font: 500 14px/1.25 Roboto, Arial, sans-serif;
+  text-align: left;
+}
+
+.signin-provider > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.signin-page .signin-provider--google {
+  background: white;
+  color: #757575;
+}
+
+.signin-page .signin-provider--twitter {
+  background: #55acee;
+}
+
+.signin-page .signin-provider--email {
+  background: #db4437;
+}
+
+.signin-page .signin-provider:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.signin-page button:disabled {
+  opacity: 0.65;
+}
+
+.signin-email {
+  display: grid;
+  gap: 10px;
+  width: min(100%, 352px);
+}
+
+.signin-email h2 {
+  margin-bottom: 4px;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.signin-email input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: white;
+  color: var(--color-blue);
+}
+
+.signin-email .signin-submit,
+.signin-feedback button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 4px;
+  margin-top: 6px;
+  background: var(--color-teal);
+  color: var(--color-blue);
+  font-weight: 600;
+}
+
+.signin-email-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.signin-email-actions button {
+  min-height: 36px;
+  text-decoration: underline;
+}
+
+.signin-feedback {
+  max-width: 340px;
+  text-align: center;
+}
+
+@media (prefers-contrast: more) {
+  .signin-page .signin-provider--google { color: #333; }
+  .signin-page .signin-provider--twitter { background: #006d9f; }
+  .signin-page .signin-provider--email { background: #b12d22; }
+}

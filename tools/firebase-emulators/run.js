@@ -11,8 +11,8 @@ const env =
   args[0] === 'emulators:exec'
     ? {
         ...process.env,
-        REACT_APP_USE_FIREBASE_EMULATORS: 'true',
-        REACT_APP_FIREBASE_EMULATOR_PROXY: String(preview)
+        VITE_USE_FIREBASE_EMULATORS: 'true',
+        VITE_FIREBASE_EMULATOR_PROXY: String(preview)
       }
     : process.env;
 
