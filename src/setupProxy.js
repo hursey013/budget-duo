@@ -1,4 +1,4 @@
-const proxy = require('http-proxy-middleware');
+const { createProxyMiddleware } = require('http-proxy-middleware');
 
 const authRoutes = new Set([
   '/www.googleapis.com/identitytoolkit/v3/relyingparty/getAccountInfo',
@@ -50,30 +50,31 @@ module.exports = app => {
 
   const settings = {
     changeOrigin: true,
-    logLevel: 'warn',
-    onProxyReq: removePreviewCookies
+    on: { proxyReq: removePreviewCookies }
   };
 
   app.use(
-    proxy(
-      (path, request) => request.method === 'POST' && authRoutes.has(path),
-      {
-        ...settings,
-        target: 'http://127.0.0.1:9099'
-      }
-    )
+    createProxyMiddleware({
+      ...settings,
+      target: 'http://127.0.0.1:9099',
+      pathFilter: (path, request) =>
+        request.method === 'POST' && authRoutes.has(path)
+    })
   );
   const database = { ...settings, target: 'http://127.0.0.1:9000' };
   app.use(
-    proxy(isDatabaseHandshake, {
+    createProxyMiddleware({
       ...database,
+      pathFilter: isDatabaseHandshake,
       selfHandleResponse: true,
-      onProxyReq: request => {
-        removePreviewCookies(request);
-        request.setHeader('accept-encoding', 'identity');
-      },
-      onProxyRes: relayDatabaseHandshake
+      on: {
+        proxyReq: request => {
+          removePreviewCookies(request);
+          request.setHeader('accept-encoding', 'identity');
+        },
+        proxyRes: relayDatabaseHandshake
+      }
     })
   );
-  app.use(proxy(isDatabasePoll, database));
+  app.use(createProxyMiddleware({ ...database, pathFilter: isDatabasePoll }));
 };
