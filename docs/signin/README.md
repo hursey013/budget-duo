@@ -24,9 +24,10 @@ styles.
 | Provider chooser and keyboard focus | Chromium passed at desktop and mobile widths. Tab follows Google, Twitter and email after the home link. Enter on email focuses the email field. Returning focuses the email choice. |
 | Returning email account | Chromium passed with Email Enumeration Protection enabled in the Auth emulator. A wrong password gave a generic error. The valid password returned the original UID without provider discovery or account creation. |
 | Budget persistence and isolation | Chromium passed guest carryover, save, reload, sign-out and sign-in, plus a second account whose token was denied access to the first user's budget. |
-| Same-origin emulator Auth and Database | Chromium passed on the loopback preview. The browser sent Auth v1 calls and Realtime Database long polls to port 3000 on the app's origin. The authenticated hosted preview URL returned a Cloud egress denial. |
-| Firefox | The CI browser suite includes Firefox. The local Playwright Firefox download was denied by Cloud egress, and Debian Firefox ESR terminated its content processes in the Cloud sandbox. |
-| OAuth error recovery | Chromium passed a controlled OAuth helper failure for both providers. The Cloud environment also denied the SDK's request to `apis.google.com`, which the Firebase popup resolver uses, so completing the emulator popups needs access to that host. |
+| Same-origin emulator Auth and Database | Chromium and Firefox passed in CI on the loopback preview. Auth v1 calls and Realtime Database long polls stayed on the app's origin. A separate local Chromium check verified an HTTP 200 from `/securetoken.googleapis.com/v1/token` on the same origin. The authenticated hosted preview could not be reached through Cloud egress. |
+| OAuth error recovery | The browser suite passed a controlled OAuth helper failure for both providers. Unit tests cover cancellation, redirect error recovery and account conflicts without budget writes. Cloud denied the SDK's request to `apis.google.com`, so completing the emulator popups needs access to that host. |
+
+[GitHub Actions run with Chromium and Firefox results](https://github.com/hursey013/budget-duo/actions/runs/47575401871)
 
 The production bundle built successfully. The staging smoke-test status for
 `budget-duo-dev-c3bf0` is below.

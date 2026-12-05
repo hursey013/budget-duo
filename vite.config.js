@@ -20,7 +20,6 @@ export default defineConfig(({ mode }) => {
         }
       }
     ],
-    server: { allowedHosts: ['.preview.chatgpt.site'] },
     build: { outDir: 'build' },
     test: {
       globals: true,

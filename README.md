@@ -24,11 +24,14 @@ Realtime Database emulator require access to `registry.npmjs.org` and
 
 ### Hosted emulator preview
 
+Expose port 3000 through the authenticated HTTP preview. Pass that preview's
+hostname to Vite so it accepts requests forwarded with the public Host header:
+
 ```sh
-npm run start:emulator:preview
+__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=your-preview-hostname npm run start:emulator:preview
 ```
 
-Expose port 3000 through the authenticated HTTP preview and open `/signin`.
+Use the hostname without a scheme or path, and open `/signin` on the preview.
 Auth and Realtime Database browser requests stay on the app's origin. The
 development server forwards only the Auth routes and database long polls used
 by BudgetDuo to loopback. Firebase CLI admin endpoints stay on loopback.
