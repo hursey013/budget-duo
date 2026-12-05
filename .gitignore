@@ -2,6 +2,7 @@
 
 # dependencies
 /node_modules
+/tools/firebase-emulators/node_modules/
 /.pnp
 .pnp.js
 
@@ -25,4 +26,6 @@ yarn-error.log*
 
 .env
 .firebase
+firebase-debug.log*
+database-debug.log*
 /src/tailwind.css

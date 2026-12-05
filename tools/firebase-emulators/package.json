@@ -1,0 +1,18 @@
+{
+  "name": "budget-duo-firebase-emulators",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "firebase-tools": "12.9.1"
+  },
+  "overrides": {
+    "firebase-tools": {
+      "inquirer": "8.2.6",
+      "universal-analytics": "0.5.3",
+      "winston": {
+        ".": "3.11.0",
+        "@dabh/diagnostics": "2.0.3"
+      }
+    }
+  }
+}
