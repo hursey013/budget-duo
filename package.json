@@ -32,6 +32,7 @@
     "enzyme-adapter-react-16": "^1.15.2",
     "eslint-config-prettier": "^6.10.1",
     "eslint-plugin-prettier": "^3.1.2",
+    "http-proxy-middleware": "3.0.11",
     "husky": "^3.1.0",
     "lint-staged": "^9.5.0",
     "prettier": "^1.19.1",
@@ -41,6 +42,9 @@
   "scripts": {
     "prestart": "npm run tailwind:css",
     "start": "react-scripts start",
+    "setup:emulator": "npm ci --prefix tools/firebase-emulators --no-audit --no-fund && node tools/firebase-emulators/run.js setup:emulators:database",
+    "start:emulator": "node tools/firebase-emulators/run.js emulators:exec --only auth,database --project demo-budget-duo \"npm start\"",
+    "start:emulator:preview": "node tools/firebase-emulators/run.js --preview emulators:exec --only auth,database --project demo-budget-duo \"npm start\"",
     "prebuild": "npm run tailwind:css",
     "build": "react-scripts build",
     "test": "react-scripts test",

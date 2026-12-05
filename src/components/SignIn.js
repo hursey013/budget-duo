@@ -9,7 +9,8 @@ import * as firebaseui from 'firebaseui';
 import { WaveLoading } from 'styled-spinkit';
 
 import { withFirebase } from './Firebase';
-import { isRedirect } from '../actions/session';
+import EmailSignIn from './EmailSignIn';
+import { isDirty, isRedirect } from '../actions/session';
 import { ReactComponent as Logo } from '../images/logo.svg';
 
 const AuthContainer = styled.div`
@@ -30,12 +31,11 @@ const AuthContainer = styled.div`
 
 class SignIn extends Component {
   componentDidUpdate() {
-    const { state } = this.props;
-    const { expenses, incomes, split, session } = state;
-
-    if (!session.isRedirect && Object.keys(incomes).length < 1) {
-      this.props.history.push('/');
+    const { state, firebase } = this.props;
+    if (firebase.isEmulator) {
+      return;
     }
+    const { expenses, incomes, split, session } = state;
 
     if (!session.isRedirect) {
       localStorage.setItem(
@@ -58,11 +58,7 @@ class SignIn extends Component {
   uiConfig = {
     signInOptions: [
       this.props.firebase.auth.GoogleAuthProvider.PROVIDER_ID,
-      this.props.firebase.auth.TwitterAuthProvider.PROVIDER_ID,
-      {
-        provider: this.props.firebase.auth.EmailAuthProvider.PROVIDER_ID,
-        requireDisplayName: false
-      }
+      this.props.firebase.auth.TwitterAuthProvider.PROVIDER_ID
     ],
     credentialHelper: firebaseui.auth.CredentialHelper.NONE,
     callbacks: {
@@ -82,7 +78,8 @@ class SignIn extends Component {
   };
 
   render() {
-    const { state, firebase, onRedirect } = this.props;
+    const { state, firebase, onRedirect, onSaved, history } = this.props;
+    const { expenses, incomes, split } = state;
 
     return (
       <div css={tw`h-full flex flex-col items-center justify-center`}>
@@ -92,13 +89,27 @@ class SignIn extends Component {
           </h1>
         </Link>
         {state.session.isRedirect && <WaveLoading color="#fff" />}
-        <AuthContainer isRedirect={state.session.isRedirect}>
-          <StyledFirebaseAuth
-            uiConfig={this.uiConfig}
-            firebaseAuth={firebase.authFn}
-            uiCallback={ui => onRedirect(ui.isPendingRedirect())}
+        {!state.session.isRedirect && (
+          <EmailSignIn
+            firebase={firebase}
+            budget={{ expenses, incomes, split }}
+            onSuccess={createdAccount => {
+              if (createdAccount) {
+                onSaved();
+              }
+              history.push('/');
+            }}
           />
-        </AuthContainer>
+        )}
+        {!firebase.isEmulator && (
+          <AuthContainer isRedirect={state.session.isRedirect}>
+            <StyledFirebaseAuth
+              uiConfig={this.uiConfig}
+              firebaseAuth={firebase.authFn}
+              uiCallback={ui => onRedirect(ui.isPendingRedirect())}
+            />
+          </AuthContainer>
+        )}
       </div>
     );
   }
@@ -107,11 +118,14 @@ class SignIn extends Component {
 SignIn.propTypes = {
   state: PropTypes.object.isRequired,
   firebase: PropTypes.object.isRequired,
-  onRedirect: PropTypes.func.isRequired
+  history: PropTypes.object.isRequired,
+  onRedirect: PropTypes.func.isRequired,
+  onSaved: PropTypes.func.isRequired
 };
 
 const mapDispatchToProps = dispatch => ({
-  onRedirect: value => dispatch(isRedirect(value))
+  onRedirect: value => dispatch(isRedirect(value)),
+  onSaved: () => dispatch(isDirty(false))
 });
 
 const mapStateToProps = state => ({

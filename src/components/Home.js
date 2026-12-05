@@ -13,25 +13,77 @@ import Expenses from './Expenses';
 import Split from './Split';
 import Report from './Report';
 import Footer from './Footer';
+import Button from './Inputs/Button';
 
 const Column = tw.div`w-full lg:w-1/2 px-8 mb-8 lg:mb-0`;
 
 class Home extends Component {
-  componentDidUpdate(prevProps) {
-    const {
-      authUser,
-      firebase,
-      onHandleFirebaseData,
-      onHandleSampleData
-    } = this.props;
+  state = { loadedUser: null, loadFailed: false };
 
-    if (authUser !== prevProps.authUser)
-      authUser
-        ? onHandleFirebaseData(authUser.uid, firebase)
-        : onHandleSampleData(firebase);
+  componentDidMount() {
+    if (this.props.authUser) {
+      this.loadBudget();
+    }
   }
 
+  componentDidUpdate(prevProps) {
+    const { authUser, firebase, onHandleSampleData } = this.props;
+    if (authUser === prevProps.authUser) {
+      return;
+    }
+
+    if (authUser) {
+      this.loadBudget();
+    } else {
+      this.budgetRequest = null;
+      this.setState({ loadedUser: null, loadFailed: false });
+      onHandleSampleData(firebase);
+    }
+  }
+
+  componentWillUnmount() {
+    this.budgetRequest = null;
+  }
+
+  loadBudget = async () => {
+    const { authUser, firebase, onHandleFirebaseData } = this.props;
+    this.setState({ loadFailed: false });
+    const request = onHandleFirebaseData(authUser.uid, firebase);
+    this.budgetRequest = request;
+
+    try {
+      await request;
+      if (this.budgetRequest === request) {
+        this.setState({ loadedUser: authUser });
+      }
+    } catch {
+      if (this.budgetRequest === request) {
+        this.setState({ loadFailed: true });
+      }
+    }
+  };
+
   render() {
+    const { authUser, firebase } = this.props;
+    const { loadedUser, loadFailed } = this.state;
+    if (authUser && loadedUser !== authUser) {
+      return (
+        <main className="container" css={tw`text-white`}>
+          {loadFailed ? (
+            <>
+              <p role="alert">Could not load your budget.</p>
+              <Button onClick={this.loadBudget}>Try again</Button>
+            </>
+          ) : (
+            <p role="status">Loading your budget…</p>
+          )}
+          <Button onClick={firebase.signOut} outline css={tw`mt-2`}>
+            Sign out
+          </Button>
+        </main>
+      );
+    }
+
     return (
       <div className="container" css={tw`py-4 lg:py-8 overflow-hidden`}>
         <Header />

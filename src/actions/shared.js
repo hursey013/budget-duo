@@ -5,20 +5,34 @@ import { receiveSplit, resetSplit } from './split';
 import { arrayToFirebaseObject } from '../helpers';
 
 export const handleFirebaseData = (uid, firebase) => {
-  return dispatch => {
-    return firebase.user(uid).once('value', snapshot => {
-      const { incomes, expenses, split, lastSaved } = snapshot.val();
+  return (dispatch, getState) => {
+    return firebase
+      .user(uid)
+      .once('value')
+      .then(snapshot => {
+        const { authUser } = getState().session;
+        if (!authUser || authUser.uid !== uid) {
+          return;
+        }
 
-      dispatch(split ? receiveSplit(split) : resetSplit());
-      dispatch(
-        receiveIncomes(lastSaved ? incomes : convertLegacyIncomes(incomes))
-      );
-      dispatch(
-        receiveExpenses(
-          lastSaved ? expenses : convertLegacyExpenses(expenses, incomes)
-        )
-      );
-    });
+        const budget = snapshot.val();
+        if (!budget) {
+          dispatch(handleSampleData(firebase));
+          return;
+        }
+
+        const { incomes = {}, expenses = {}, split, lastSaved } = budget;
+
+        dispatch(split ? receiveSplit(split) : resetSplit());
+        dispatch(
+          receiveIncomes(lastSaved ? incomes : convertLegacyIncomes(incomes))
+        );
+        dispatch(
+          receiveExpenses(
+            lastSaved ? expenses : convertLegacyExpenses(expenses, incomes)
+          )
+        );
+      });
   };
 };
 
