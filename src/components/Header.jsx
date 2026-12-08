@@ -16,7 +16,7 @@ const Text = props => <span {...props} className="hidden lg:inline-block mr-2 it
 
 const NavigationAuth = ({ firebase, isDirty }) => (
   <div>
-    <TransitionGroup>
+    <TransitionGroup component="span">
       {isDirty ? <Text key={isDirty}>You have unsaved changes!</Text> : null}
     </TransitionGroup>
     <Save />

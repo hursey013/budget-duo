@@ -1,10 +1,10 @@
 import { defineConfig } from '@playwright/test';
 
-const baseURL = process.env.BUDGETDUO_E2E_URL || 'http://127.0.0.1:3000';
+const baseURL = 'http://127.0.0.1:3100';
 
 export default defineConfig({
   testDir: './e2e',
-  use: { baseURL },
+  use: { baseURL, serviceWorkers: 'block' },
   projects: [
     {
       name: 'chromium',
@@ -15,9 +15,20 @@ export default defineConfig({
     },
     { name: 'firefox', use: { browserName: 'firefox' } }
   ],
-  webServer: process.env.BUDGETDUO_E2E_URL ? undefined : {
-    command: 'npm start',
+  webServer: {
+    command: 'vite --mode e2e --host 127.0.0.1 --port 3100 --strictPort',
     url: baseURL,
-    reuseExistingServer: false
+    reuseExistingServer: false,
+    env: {
+      VITE_FIREBASE_API_KEY: 'budgetduo-browser-test-key',
+      VITE_FIREBASE_AUTH_DOMAIN: 'budgetduo-browser-test.invalid',
+      VITE_FIREBASE_DATABASE_URL: 'https://budgetduo-browser-test.firebaseio.com',
+      VITE_FIREBASE_PROJECT_ID: 'budgetduo-browser-test',
+      VITE_FIREBASE_STORAGE_BUCKET: 'budgetduo-browser-test.invalid',
+      VITE_FIREBASE_MESSAGING_SENDER_ID: '123456789',
+      VITE_FIREBASE_APP_ID: '1:123456789:web:budgetduo-browser-test',
+      VITE_FIREBASE_MEASUREMENT_ID: '',
+      VITE_FIREBASE_OAUTH_REDIRECT: 'false'
+    }
   }
 });

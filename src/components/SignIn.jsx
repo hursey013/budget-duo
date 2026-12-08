@@ -4,15 +4,13 @@ import {
   FirebaseUIProvider,
   GoogleLogo
 } from '@firebase-oss/ui-react';
-import { faTwitter } from '@fortawesome/free-brands-svg-icons';
 import { faEnvelope } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   getAdditionalUserInfo,
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithRedirect,
-  TwitterAuthProvider
+  signInWithRedirect
 } from 'firebase/auth';
 import { useStore } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
@@ -24,13 +22,6 @@ import EmailSignIn from './EmailSignIn';
 import { withFirebase } from './Firebase';
 import './SignIn.css';
 
-const TwitterLogo = props => <FontAwesomeIcon icon={faTwitter} {...props} />;
-
-const providers = [
-  { name: 'Google', theme: 'google', Icon: GoogleLogo, Provider: GoogleAuthProvider },
-  { name: 'Twitter', theme: 'twitter', Icon: TwitterLogo, Provider: TwitterAuthProvider }
-];
-
 const accountConflict = new Set([
   'auth/account-exists-with-different-credential',
   'auth/credential-already-in-use',
@@ -40,7 +31,7 @@ const accountConflict = new Set([
 
 function providerError(error, redirect = false) {
   if (accountConflict.has(error.code)) {
-    return 'This account uses a different sign-in method. Choose the method you originally used to access your saved budget.';
+    return 'This account uses a different sign-in method. If you already use an email and password for this account, sign in with those to access your saved budget.';
   }
   if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(error.code)) {
     return 'Sign-in was canceled. Choose a sign-in method to try again.';
@@ -155,9 +146,9 @@ function SignInScreen({ firebase }) {
     }
   }, [showEmail]);
 
-  async function chooseProvider(Provider) {
+  async function signInWithGoogle() {
     const budget = guestBudget();
-    const provider = new Provider();
+    const provider = new GoogleAuthProvider();
     setMessage('');
     setBusy(true);
     try {
@@ -212,18 +203,15 @@ function SignInScreen({ firebase }) {
         />
       ) : (
         <section className="signin-chooser" aria-label="Sign-in methods" aria-busy={busy}>
-          {providers.map(({ name, theme, Icon, Provider }) => (
-            <Button
-              key={theme}
-              type="button"
-              className={`signin-provider signin-provider--${theme}`}
-              disabled={busy}
-              onClick={() => chooseProvider(Provider)}
-            >
-              <Icon aria-hidden="true" focusable="false" />
-              Sign in with {name}
-            </Button>
-          ))}
+          <Button
+            type="button"
+            className="signin-provider signin-provider--google"
+            disabled={busy}
+            onClick={signInWithGoogle}
+          >
+            <GoogleLogo aria-hidden="true" focusable="false" />
+            Sign in with Google
+          </Button>
           <Button
             ref={emailChoice}
             type="button"
