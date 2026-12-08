@@ -1,99 +1,58 @@
 # BudgetDuo
 
-Calculate how much you and your partner should contribute toward shared household expenses.
+BudgetDuo helps you and your partner figure out how much each of you should
+contribute toward shared household expenses.
 
-## Local development
+## Getting started
 
-Use Node 24.22.3 from `.nvmrc`, npm 11.19.1 and Java 21 for the Firebase
-emulators. From the repository root:
+### 1. Clone the repo and install dependencies
 
 ```sh
-nvm use
-npm install --global npm@11.19.1
+git clone https://github.com/hursey013/budget-duo.git
+cd budget-duo
 npm ci
-npm run setup:emulator
-npm run start:emulator
 ```
 
-Open [BudgetDuo](http://localhost:3000/signin). The isolated Firebase CLI uses
-the `demo-budget-duo` project. Use synthetic accounts and budgets. They persist
-across page reloads and reset when the emulators stop. Local development needs
-no live Firebase credentials. Installing dependencies and fetching the
-Realtime Database emulator require access to `registry.npmjs.org` and
-`storage.googleapis.com`.
+### 2. Set up your Firebase project
 
-### Hosted emulator preview
+1. In the [Firebase console](https://console.firebase.google.com/), create a project and register a Web app.
+2. In **Authentication → Sign-in method**, enable **Email/Password**. To use
+   Google sign-in, also enable **Google** and add `localhost` under
+   **Authentication → Settings → Authorized domains**.
+3. Create a **Realtime Database** in locked mode. In its **Rules** tab,
+   paste and publish the contents of [database.rules.json](database.rules.json).
 
-Expose port 3000 through the authenticated HTTP preview. Pass that preview's
-hostname to Vite so it accepts requests forwarded with the public Host header:
-
-```sh
-__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=your-preview-hostname npm run start:emulator:preview
-```
-
-Use the hostname without a scheme or path, and open `/signin` on the preview.
-Auth and Realtime Database browser requests stay on the app's origin. The
-development server forwards only the Auth routes and database long polls used
-by BudgetDuo to loopback. Firebase CLI admin endpoints stay on loopback.
-
-For a direct emulator connection on a different host, use
-`VITE_FIREBASE_AUTH_EMULATOR_URL` and `VITE_FIREBASE_DATABASE_EMULATOR_URL`.
-The defaults use the app's hostname and ports 9099 and 9000 respectively.
-An HTTPS app needs HTTPS emulator origins. The app supplies the database
-namespace.
-
-## Development and production builds with a Firebase project
-
-Set the web app credentials for your intended Firebase project in `.env.local`
-or in CI environment variables:
+Create `.env.development.local` next to `package.json`. Replace each
+placeholder below using your Web app's config under **Project settings →
+General → Your apps**. Copy the full database URL from **Realtime Database**.
+If your Web app config omits `storageBucket`, leave that value blank.
 
 ```dotenv
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_DATABASE_URL=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_API_KEY=<apiKey>
+VITE_FIREBASE_AUTH_DOMAIN=<authDomain>
+VITE_FIREBASE_DATABASE_URL=<databaseURL>
+VITE_FIREBASE_PROJECT_ID=<projectId>
+VITE_FIREBASE_STORAGE_BUCKET=<storageBucket>
+VITE_FIREBASE_MESSAGING_SENDER_ID=<messagingSenderId>
+VITE_FIREBASE_APP_ID=<appId>
 ```
 
-Vite exposes these Firebase **web configuration** values to the browser.
-Keep service account credentials and OAuth provider secrets in Firebase or
-your secret store. `VITE_FIREBASE_MEASUREMENT_ID` is optional. If an existing
-build setup supplies `REACT_APP_*` Firebase variables, rename them to the
-`VITE_FIREBASE_*` equivalents above.
+The browser receives these web settings. Keep service-account keys, OAuth
+secrets, and test passwords out of `VITE_*` variables and Git.
 
-`npm start` serves the development app. `npm run build` writes the production
-build to `build/`. `npm run preview` serves that build on port 4173 for a local
-smoke test. Production builds select the configured Firebase project and
-ignore emulator mode. For staging, use the Firebase web app configuration for
-`budget-duo-dev-c3bf0`, enable Email/Password, Google and Twitter in Firebase
-Authentication, and add the intended preview hostname to Authorized Domains.
-
-Google and Twitter use Firebase popups by default. Set
-`VITE_FIREBASE_OAUTH_REDIRECT=true` only if Firebase Auth's redirect helper is
-configured for the app's origin in browsers that block third-party storage.
-[Firebase redirect guidance](https://firebase.google.com/docs/auth/web/redirect-best-practices)
-
-Email sign-in uses the modular password API directly. Account creation and
-password reset have separate, explicit actions. Budgets remain under
-`users/<firebase-uid>`. A newly created account can carry over the guest
-budget through a transaction that preserves any budget already stored for that
-UID. If your OAuth provider reports an account conflict, choose the original
-sign-in method to reach the existing account.
-
-## Checks
+### 3. Run the app
 
 ```sh
-npm test
-npm run build
-npm audit --audit-level=high
-npm audit --prefix tools/firebase-emulators --audit-level=high
-npx playwright install --with-deps chromium firefox
-npm run test:e2e
+npm start
 ```
 
-Stop a running emulator preview before starting the browser suite. The suite
-starts its own emulators and app, enables Email Enumeration Protection in the
-Auth emulator, and checks Auth and Database traffic in Chromium and Firefox.
-See [sign-in verification and dependency audits](docs/signin/README.md).
+Open [localhost:3000](http://localhost:3000). To check that Firebase is
+working, create a test account and save a sample budget.
+
+## Tests
+
+Run `npm test` for the unit tests.
+
+## License
+
+[MIT](LICENSE)

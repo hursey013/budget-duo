@@ -11,7 +11,6 @@ import configureStore from '../store';
 
 vi.mock('firebase/auth', () => ({
   GoogleAuthProvider: class {},
-  TwitterAuthProvider: class {},
   getAdditionalUserInfo: vi.fn(),
   signInWithPopup: vi.fn(),
   signInWithRedirect: vi.fn()
@@ -19,7 +18,8 @@ vi.mock('firebase/auth', () => ({
 vi.mock('@firebase-oss/ui-react', () => ({
   Button: props => <button {...props} />,
   FirebaseUIProvider: ({ children }) => children,
-  GoogleLogo: () => null
+  GoogleLogo: () => null,
+  useUI: () => null
 }));
 
 function setup(overrides = {}) {
@@ -49,6 +49,26 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+it('opens the email form by keyboard and returns focus to the email choice', async () => {
+  const { user } = setup();
+  expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
+    'Sign in with Google',
+    'Sign in with email'
+  ]);
+
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole('link', { name: 'BudgetDuo home' }));
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Sign in with Google' }));
+  await user.tab();
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Sign in with email' }));
+  await user.keyboard('{Enter}');
+  expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Email' }));
+
+  await user.click(screen.getByRole('button', { name: 'Back to sign-in options' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Sign in with email' }));
+});
+
 it('returns to the chooser after OAuth cancellation', async () => {
   signInWithPopup.mockRejectedValue({ code: 'auth/popup-closed-by-user' });
   const { firebase, user } = setup();
@@ -60,13 +80,13 @@ it('returns to the chooser after OAuth cancellation', async () => {
   expect(firebase.carryGuestBudget).not.toHaveBeenCalled();
 });
 
-it('directs an OAuth conflict to the original sign-in method without writing a budget', async () => {
+it('suggests an existing email sign-in after a Google conflict without writing a budget', async () => {
   signInWithPopup.mockRejectedValue({ code: 'auth/account-exists-with-different-credential' });
   const { firebase, user } = setup();
 
-  await user.click(screen.getByRole('button', { name: 'Sign in with Twitter' }));
+  await user.click(screen.getByRole('button', { name: 'Sign in with Google' }));
 
-  expect((await screen.findByRole('alert')).textContent).toMatch(/originally used/);
+  expect((await screen.findByRole('alert')).textContent).toMatch(/If you already use an email and password/);
   expect(firebase.carryGuestBudget).not.toHaveBeenCalled();
 });
 

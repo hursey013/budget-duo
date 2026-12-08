@@ -3,18 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "npm@11.19.1",
   "engines": {
-    "node": "24.22.3",
-    "npm": "11.19.1"
+    "node": "^24.15.0",
+    "npm": "^11.0.0"
   },
   "scripts": {
     "start": "vite --host 0.0.0.0 --port 3000 --strictPort",
-    "setup:emulator": "npm ci --prefix tools/firebase-emulators && node tools/firebase-emulators/run.js setup:emulators:database",
-    "start:emulator": "node tools/firebase-emulators/run.js emulators:exec --only auth,database --project demo-budget-duo \"npm start\"",
-    "start:emulator:preview": "node tools/firebase-emulators/run.js --preview emulators:exec --only auth,database --project demo-budget-duo \"npm start\"",
     "test": "vitest run",
-    "test:e2e": "node tools/firebase-emulators/run.js --preview emulators:exec --only auth,database --project demo-budget-duo \"playwright test\"",
+    "test:e2e": "playwright test",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0 --port 4173 --strictPort"
   },
@@ -22,7 +18,6 @@
     "@firebase-oss/ui-core": "7.1.0",
     "@firebase-oss/ui-react": "7.1.0",
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
-    "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-regular-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
@@ -47,7 +42,6 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.14",
     "@vitejs/plugin-react": "^6.3.1",
-    "http-proxy-middleware": "^4.2.2",
     "jsdom": "^31.0.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.1",
