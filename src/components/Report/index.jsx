@@ -12,52 +12,61 @@ import {
 import Label from '../Label';
 import Row from './Row';
 
-const Report = ({ incomes, expenses, split, theme }) => (
-  <>
-    <h3 className="mb-4 font-normal text-lg">
-      Great! Here's your contribution breakdown:
-    </h3>
-    <div
-      className="flex items-center flex-wrap w-full pb-2 border-b border-teal text-left"
-    >
-      <Label className="w-1/4 px-2">Individual</Label>
-      <Label className="w-1/4 px-2 text-right">
-        % <span className="hidden sm:inline">of total</span>
-      </Label>
-      <Label className="w-5/12 px-2 text-right mr-auto">Amount due</Label>
-    </div>
-    {Object.keys(incomes)
-      .sort()
-      .map((key, index) => (
-        <Row
-          color={Object.values(theme.colors.teal).slice(1)[index]}
-          key={key}
-          name={incomes[key].name}
-          percentage={calculatePercentage(
-            key,
-            incomes[key].value,
-            incomes,
-            expenses,
-            split
-          )}
-          amount={calculateAmount(
-            key,
-            incomes[key].value,
-            incomes,
-            expenses,
-            split
-          )}
-        />
-      ))}
-    <Row
-      className="border-none"
-      expanded
-      name={<span className="font-bold">Total:</span>}
-      percentage={1}
-      amount={totalValues(expenses)}
-    />
-  </>
-);
+const Report = ({ incomes, expenses, split, theme }) => {
+  const total = totalValues(expenses);
+  const needsIncome = split === 'income' && total.getAmount() > 0 &&
+    totalValues(incomes).getAmount() === 0;
+
+  return (
+    <>
+      <h3 className="mb-4 font-normal text-lg">What each person would pay</h3>
+      {needsIncome && (
+        <p className="mb-4 text-sm">
+          Add at least one income amount to see how you could split these expenses by income.
+        </p>
+      )}
+      <div
+        className="flex items-center flex-wrap w-full pb-2 border-b border-teal text-left"
+      >
+        <Label className="w-1/4 px-2">Person</Label>
+        <Label className="w-1/4 px-2 text-right">
+          % <span className="sr-only sm:not-sr-only">of expenses</span>
+        </Label>
+        <Label className="w-5/12 px-2 text-right mr-auto">Monthly share</Label>
+      </div>
+      {Object.keys(incomes)
+        .sort()
+        .map((key, index) => (
+          <Row
+            color={Object.values(theme.colors.teal).slice(1)[index]}
+            key={key}
+            name={incomes[key].name}
+            percentage={calculatePercentage(
+              key,
+              incomes[key].value,
+              incomes,
+              expenses,
+              split
+            )}
+            amount={calculateAmount(
+              key,
+              incomes[key].value,
+              incomes,
+              expenses,
+              split
+            )}
+          />
+        ))}
+      <Row
+        className="border-none"
+        expanded
+        name={<span className="font-bold">Total:</span>}
+        percentage={1}
+        amount={total}
+      />
+    </>
+  );
+};
 
 Report.propTypes = {
   incomes: PropTypes.object.isRequired,

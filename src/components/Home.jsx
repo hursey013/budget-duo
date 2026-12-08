@@ -1,6 +1,8 @@
 import React, { Component } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
+import { faLightbulb } from '@fortawesome/free-regular-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import { withFirebase } from './Firebase';
 import { handleSampleData, handleFirebaseData } from '../actions/shared';
@@ -67,7 +69,7 @@ class Home extends Component {
   };
 
   render() {
-    const { authUser, firebase } = this.props;
+    const { authUser, firebase, isSampleBudget } = this.props;
     const { loadedUser, loadFailed } = this.state;
     if (authUser && loadedUser !== authUser) {
       return (
@@ -99,6 +101,11 @@ class Home extends Component {
               Calculate how much you and your partner should contribute towards
               shared household expenses.
             </p>
+            {isSampleBudget && (
+              <p className="mt-3 text-sm text-white">
+                Try this sample budget or enter your own numbers.
+              </p>
+            )}
             <Incomes />
             <Expenses />
           </Column>
@@ -106,15 +113,25 @@ class Home extends Component {
             <div className="bg-white rounded-lg shadow-sm p-4 lg:p-8 mb-8">
               <Split />
               <Report />
+              <section
+                aria-labelledby="set-aside-heading"
+                className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 rounded-md bg-grey-light px-4 py-3 text-blue"
+              >
+                <FontAwesomeIcon
+                  icon={faLightbulb}
+                  widthAuto
+                  className="mt-1 text-sm text-teal-dark"
+                  aria-hidden="true"
+                />
+                <div>
+                  <h3 id="set-aside-heading" className="mb-1 font-semibold">Plan what to set aside</h3>
+                  <p className="max-w-[52ch] text-sm text-pretty">
+                    Compare the split options together. Use your monthly shares to plan
+                    what each of you can set aside.
+                  </p>
+                </div>
+              </section>
             </div>
-            <h3 className="text-white text-lg font-bold mb-2">What now?</h3>
-            <p className="text-white mb-8">
-              Talk with your partner about which method of splitting expenses
-              works best for you. Once you've chosen a method, consider creating
-              a shared checking account, depositing your contributions from each
-              paycheck, and paying bills using your new account for complete
-              automation.
-            </p>
             <Footer />
           </Column>
         </main>
@@ -125,6 +142,7 @@ class Home extends Component {
 
 Home.propTypes = {
   authUser: PropTypes.object,
+  isSampleBudget: PropTypes.bool.isRequired,
   firebase: PropTypes.object.isRequired
 };
 
@@ -136,7 +154,8 @@ const mapDispatchToProps = dispatch => ({
 
 const mapStateToProps = ({ session, incomes }) => ({
   hasBudget: Object.keys(incomes).length > 0,
-  authUser: session.authUser
+  authUser: session.authUser,
+  isSampleBudget: session.isSampleBudget
 });
 
 export default connect(

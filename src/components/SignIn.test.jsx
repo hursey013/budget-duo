@@ -99,7 +99,7 @@ it('restores guest edits when a provider redirect returns an error', async () =>
     redirectError: { code: 'auth/web-storage-unsupported' }
   });
 
-  expect((await screen.findByRole('alert')).textContent).toMatch(/Could not finish signing in/);
+  expect((await screen.findByRole('alert')).textContent).toMatch(/Google sign-in didn’t finish/);
   expect(store.getState().incomes).toEqual(budget.incomes);
   expect(sessionStorage.getItem(draftKey)).toBeNull();
   expect(firebase.carryGuestBudget).not.toHaveBeenCalled();

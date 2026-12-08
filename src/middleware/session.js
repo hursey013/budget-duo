@@ -1,12 +1,18 @@
 import { UPDATE_SPLIT } from '../actions/split';
 import { UPDATE_INCOME } from '../actions/incomes';
 import { ADD_EXPENSE, UPDATE_EXPENSE, DELETE_EXPENSE } from '../actions/expenses';
-import { isDirty } from '../actions/session';
+import { isDirty, isSampleBudget } from '../actions/session';
+
+const inputActions = [UPDATE_INCOME, ADD_EXPENSE, UPDATE_EXPENSE, DELETE_EXPENSE];
 
 export const session = ({ dispatch, getState }) => next => action => {
-  const actions = [UPDATE_SPLIT, UPDATE_INCOME, ADD_EXPENSE, UPDATE_EXPENSE, DELETE_EXPENSE];
+  const updatesInput = inputActions.includes(action.type);
+  const current = getState().session;
 
-  if (actions.includes(action.type) && !getState().session.isDirty) {
+  if (updatesInput && current.isSampleBudget) {
+    dispatch(isSampleBudget(false));
+  }
+  if ((updatesInput || action.type === UPDATE_SPLIT) && !current.isDirty) {
     dispatch(isDirty(true));
   }
 

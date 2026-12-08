@@ -63,7 +63,7 @@ test('shows a generic email sign-in error and lets the user choose another metho
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 
-  await expect(page.getByRole('alert')).toHaveText('Could not sign in. Check your email and password and try again.');
+  await expect(page.getByRole('alert')).toHaveText('Check your email and password, then try again.');
   expect(attemptedEmail).toBe(email);
   await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Back to sign-in options' }).click();
@@ -74,7 +74,38 @@ test('keeps both methods available when the Google sign-in helper cannot load', 
   await page.goto('/signin');
   const googleSignIn = page.getByRole('button', { name: 'Sign in with Google' });
   await googleSignIn.click();
-  await expect(page.getByRole('alert')).toContainText('Could not sign in with that provider');
+  await expect(page.getByRole('alert')).toContainText('Google sign-in didn’t finish');
   await expect(googleSignIn).toBeEnabled();
   await expect(page.getByRole('button', { name: 'Sign in with email' })).toBeEnabled();
+});
+
+test('shows budget and sign-in guidance for a guest editing on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  const hint = page.getByText('Try this sample budget or enter your own numbers.');
+  await expect(hint).toBeVisible();
+  await page.getByText('50/50 split', { exact: true }).click();
+  await expect(hint).toBeVisible();
+  await page.getByText('Based on income', { exact: true }).click();
+  await expect(page.getByText('Monthly share', { exact: true })).toBeVisible();
+  await expect(page.getByText(/every two weeks/)).toBeVisible();
+  await expect(page.getByText(/twice a month/)).toBeVisible();
+
+  const incomeHint = page.getByText(/Add at least one income amount/);
+  await expect(incomeHint).toHaveCount(0);
+  await page.getByRole('textbox', { name: 'Yearly income for You' }).fill('0');
+  await page.getByRole('textbox', { name: 'Yearly income for Partner' }).fill('0');
+  await expect(hint).toHaveCount(0);
+  await expect(incomeHint).toBeVisible();
+
+  await page.getByText('50/50 split', { exact: true }).click();
+  await expect(incomeHint).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  const guestNote = page.getByText(/If you create a new account, you can bring this budget with you/);
+  await expect(guestNote).toBeVisible();
+  await page.getByRole('button', { name: 'Sign in with email' }).click();
+  await expect(guestNote).toBeVisible();
+  await expect(page.getByLabel('Email', { exact: true })).toBeFocused();
 });

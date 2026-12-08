@@ -57,7 +57,7 @@ const Expenses = ({
         <Label className={isAdhoc ? 'w-4/12 px-2' : 'w-7/12 px-2'}>
           Description
         </Label>
-        {isAdhoc && <Label className="w-3/12 px-2">Payer</Label>}
+        {isAdhoc && <Label className="w-3/12 px-2">Who pays</Label>}
         <Label className="w-4/12 px-2 text-right mr-auto">Cost</Label>
       </Row>
       <TransitionGroup>

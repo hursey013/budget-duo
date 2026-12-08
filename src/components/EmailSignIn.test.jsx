@@ -72,7 +72,7 @@ it.each(['auth/invalid-credential', 'auth/user-not-found', 'auth/wrong-password'
     await user.click(submit);
 
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Could not sign in. Check your email and password and try again.'
+      'Check your email and password, then try again.'
     );
     expect(submit.disabled).toBe(false);
     expect(firebaseAuth.fetchSignInMethodsForEmail).not.toHaveBeenCalled();
@@ -102,6 +102,6 @@ it('gives the same reset acknowledgement when the email is unknown', async () =>
   await user.type(screen.getByLabelText('Email'), 'test@example.test');
   await user.click(screen.getByRole('button', { name: 'Send reset link' }));
 
-  expect((await screen.findByRole('status')).textContent).toMatch(/If an account uses that email/);
+  expect((await screen.findByRole('status')).textContent).toMatch(/If there’s an account for that email/);
   expect(onSuccess).not.toHaveBeenCalled();
 });

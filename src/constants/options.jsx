@@ -1,35 +1,18 @@
-import React from 'react';
-
 export const OPTIONS = [
   {
     name: 'Based on income',
     value: 'income',
     description:
-      'The amount you and your partner owe for shared expenses is proportional to the total income you each contribute to your household.'
+      'If you earn 60% of your combined income, you pay 60% of the shared expenses.'
   },
   {
     name: '50/50 split',
     value: 'half',
-    description: (
-      <>
-        Your shared expenses are split in half for you and your partner.{' '}
-        <span className="italic">
-          When using this method your income is irrelevant.
-        </span>
-      </>
-    )
+    description: 'Each person pays half of the shared expenses.'
   },
   {
-    name: 'Grab bag method',
+    name: 'Choose who pays each expense',
     value: 'adhoc',
-    description: (
-      <>
-        Designate who will be responsible for each bill using the dropdown menu
-        next to each expense.{' '}
-        <span className="italic">
-          When using this method your income is irrelevant.
-        </span>
-      </>
-    )
+    description: 'Pick a person next to each expense. That person pays the full amount.'
   }
 ];

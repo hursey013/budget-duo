@@ -20,7 +20,10 @@ const Incomes = ({ incomes, split, onUpdateIncome }) => {
 
   return (
     <>
-      <h3 className="text-white text-2xl font-normal mt-8 mb-6">Annual income</h3>
+      <div className="mt-8 mb-6 text-white">
+        <h3 className="text-2xl font-normal">Yearly income</h3>
+        <p id="income-definition" className="mt-1 text-sm">Before taxes and deductions.</p>
+      </div>
       {Object.keys(incomes)
         .sort()
         .map(key => (
@@ -30,7 +33,7 @@ const Incomes = ({ incomes, split, onUpdateIncome }) => {
                 {incomes[key].name}
               </div>
               <Label className="w-5/12 sm:w-4/12 px-1 mr-auto text-right">
-                Gross income
+                Amount
               </Label>
             </Row>
             <Row className="-mx-2">
@@ -42,6 +45,8 @@ const Incomes = ({ incomes, split, onUpdateIncome }) => {
               </div>
               <div className="w-5/12 sm:w-4/12 px-2 mr-auto">
                 <Currency
+                  label={`Yearly income for ${incomes[key].name}`}
+                  descriptionId="income-definition"
                   onValueChange={values => handleUpdate(key, values.floatValue)}
                   value={incomes[key].value}
                 />

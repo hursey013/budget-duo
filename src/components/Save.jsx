@@ -8,22 +8,31 @@ import { withFirebase } from './Firebase';
 import { isDirty, isSaving } from '../actions/session';
 import Button from './Inputs/Button';
 
-const Save = ({ firebase, isSaving, onSave }) => {
-  const [error, setError] = useState(false);
+const feedbackClass = 'col-span-full row-start-2 mt-1 text-right text-sm text-white ' +
+  'lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mt-0';
+
+const Save = ({ firebase, isDirty: hasUnsavedChanges, isSaving, onSave }) => {
+  const [result, setResult] = useState(null);
   const handleSave = async () => {
-    setError(false);
+    setResult(null);
 
     try {
-      await onSave(firebase);
+      if (await onSave(firebase)) setResult('saved');
     } catch {
-      setError(true);
+      setResult('failed');
     }
   };
+
+  let status = '';
+  if (result !== 'failed') {
+    if (hasUnsavedChanges) status = 'Changes not saved yet';
+    else if (result === 'saved') status = 'Budget saved.';
+  }
 
   return (
     <>
       <Button
-        className="inline-flex items-center justify-center gap-2 mr-2 w-auto sm:w-24"
+        className="col-start-2 row-start-1 inline-flex items-center justify-center gap-2 sm:w-24 lg:col-start-3"
         onClick={handleSave}
         aria-label="Save"
         disabled={isSaving}
@@ -40,16 +49,18 @@ const Save = ({ firebase, isSaving, onSave }) => {
           </>
         )}
       </Button>
-      {error && (
-        <span role="alert" className="text-white mr-2">
-          Could not save. Try again.
-        </span>
+      <p role="status" className={status ? feedbackClass : 'sr-only'}>{status}</p>
+      {result === 'failed' && (
+        <p role="alert" className={feedbackClass}>
+          We couldn’t save your budget. Try again.
+        </p>
       )}
     </>
   );
 };
 
 Save.propTypes = {
+  isDirty: PropTypes.bool.isRequired,
   isSaving: PropTypes.bool.isRequired,
   firebase: PropTypes.object.isRequired,
   onSave: PropTypes.func.isRequired
@@ -72,14 +83,19 @@ const mapDispatchToProps = dispatch => ({
           current.session.authUser === session.authUser
         ) {
           dispatch(isDirty(false));
+          return true;
         }
+        return false;
       } finally {
         dispatch(isSaving(false));
       }
     })
 });
 
-const mapStateToProps = ({ session }) => ({ isSaving: session.isSaving });
+const mapStateToProps = ({ session }) => ({
+  isDirty: session.isDirty,
+  isSaving: session.isSaving
+});
 
 export default connect(
   mapStateToProps,

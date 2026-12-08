@@ -4,7 +4,7 @@ import { NumericFormat } from 'react-number-format';
 
 import Input from './Input';
 
-const Currency = ({ onValueChange, value }) => {
+const Currency = ({ descriptionId, label, onValueChange, value }) => {
   return (
     <div className="flex items-stretch">
       <div
@@ -14,6 +14,8 @@ const Currency = ({ onValueChange, value }) => {
       </div>
       <NumericFormat
         customInput={Input}
+        aria-label={label}
+        aria-describedby={descriptionId}
         allowNegative={false}
         thousandSeparator=","
         decimalScale={2}
@@ -30,6 +32,8 @@ const Currency = ({ onValueChange, value }) => {
 };
 
 Currency.propTypes = {
+  descriptionId: PropTypes.string,
+  label: PropTypes.string,
   onValueChange: PropTypes.func.isRequired,
   value: PropTypes.number
 };
