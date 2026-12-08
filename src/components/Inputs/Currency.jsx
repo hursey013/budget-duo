@@ -6,9 +6,9 @@ import Input from './Input';
 
 const Currency = ({ onValueChange, value }) => {
   return (
-    <div className="flex items-center">
+    <div className="flex items-stretch">
       <div
-        className="bg-grey-light p-3 rounded-tl-sm rounded-bl-sm shadow-sm leading-tight"
+        className="flex items-center bg-grey-light p-3 rounded-tl-sm rounded-bl-sm shadow-sm leading-tight"
       >
         $
       </div>

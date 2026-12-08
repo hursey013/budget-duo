@@ -1,11 +1,11 @@
 import { Children, cloneElement, createRef, useRef } from 'react';
 import { CSSTransition, TransitionGroup as Group } from 'react-transition-group';
 
-export default function TransitionGroup({ children }) {
+export default function TransitionGroup({ children, component }) {
   const refs = useRef(new Map()).current;
 
   return (
-    <Group>
+    <Group component={component}>
       {Children.map(children, child => {
         if (!child) return null;
         if (!refs.has(child.key)) refs.set(child.key, createRef());

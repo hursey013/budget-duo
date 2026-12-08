@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@source not "../../docs";
 @source not "../../tools";
 @source not "../../e2e";
 
@@ -30,6 +29,10 @@
 @utility container {
   margin-inline: auto;
   padding-inline: 1rem;
+
+  @variant 2xl {
+    max-width: var(--breakpoint-xl);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

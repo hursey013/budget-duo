@@ -23,7 +23,7 @@ const Save = ({ firebase, isSaving, onSave }) => {
   return (
     <>
       <Button
-        className="inline-block mr-2 w-auto sm:w-24"
+        className="inline-flex items-center justify-center gap-2 mr-2 w-auto sm:w-24"
         onClick={handleSave}
         aria-label="Save"
         disabled={isSaving}
@@ -34,7 +34,7 @@ const Save = ({ firebase, isSaving, onSave }) => {
           <>
             <FontAwesomeIcon
               icon={faSave}
-              className="fill-current w-4 h-4 mr-0 sm:mr-2"
+              className="fill-current w-4 h-4 shrink-0"
             />
             <span className="hidden sm:inline-block">Save</span>
           </>
