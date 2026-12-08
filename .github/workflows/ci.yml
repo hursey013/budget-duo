@@ -2,7 +2,6 @@ name: CI
 
 on:
   pull_request:
-    branches: [master]
 
 permissions:
   contents: read
@@ -11,13 +10,25 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '16.20.2'
+          node-version-file: package.json
           cache: npm
-      - run: test "$(npm --version)" = 8.19.4
-      - run: npm ci --legacy-peer-deps --no-audit --no-fund
-      - run: npm test -- --watchAll=false --runInBand
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm test
       - run: npm run build
       - run: test -f build/index.html
+
+  browser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run test:e2e

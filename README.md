@@ -1,87 +1,58 @@
-# budget-duo
+# BudgetDuo
 
-Calculate how much you and your partner should contribute towards shared expenses.
+BudgetDuo helps you and your partner figure out how much each of you should
+contribute toward shared household expenses.
 
-## Development with the Firebase emulators
+## Getting started
 
-Use Node 16.20.2, npm 8.19.4, and Java (verified with OpenJDK 21).
-From the repository root, run:
-
-```sh
-npm ci --legacy-peer-deps --no-audit --no-fund
-npm run setup:emulator
-npm run start:emulator
-```
-
-Open `http://localhost:3000/`. The browser connects to Authentication on
-`http://localhost:9099` and Realtime Database on `http://localhost:9000`
-automatically. Local development requires no Firebase environment variables,
-live Firebase account, or preview ports.
-
-Sign in with a synthetic email and password, or choose **Create an account**
-to save a guest budget to a new emulator account.
-Accounts and budgets persist across page reloads while the emulators are
-running. They reset when the emulators stop. Use synthetic data only.
-
-Setup needs `registry.npmjs.org` for packages and `storage.googleapis.com` for
-the emulator download. If the default npm cache is read-only, use a writable
-directory with `npm_config_cache`.
-
-### Hosted development
-
-Run the app and both emulators with one browser-facing port:
+### 1. Clone the repo and install dependencies
 
 ```sh
-npm run start:emulator:preview
+git clone https://github.com/hursey013/budget-duo.git
+cd budget-duo
+npm ci
 ```
 
-The development server forwards the Firebase Auth and Realtime Database
-requests used by the app to ports 9099 and 9000 on loopback. The browser uses
-the app's origin for both services, so the generated app URL works without
-emulator URL variables.
+### 2. Set up your Firebase project
 
-For Codex Cloud, keep the authenticated HTTP preview on port 3000 and remove
-the emulator preview entries for ports 9099 and 9000. Set the start command to
-`HOST=0.0.0.0 PORT=3000 BROWSER=none npm run start:emulator:preview`, then save
-and publish the configuration for future tasks.
+1. In the [Firebase console](https://console.firebase.google.com/), create a project and register a Web app.
+2. In **Authentication → Sign-in method**, enable **Email/Password**. To use
+   Google sign-in, also enable **Google** and add `localhost` under
+   **Authentication → Settings → Authorized domains**.
+3. Create a **Realtime Database** in locked mode. In its **Rules** tab,
+   paste and publish the contents of [database.rules.json](database.rules.json).
 
-### Direct emulator connections
+Create `.env.development.local` next to `package.json`. Replace each
+placeholder below using your Web app's config under **Project settings →
+General → Your apps**. Copy the full database URL from **Realtime Database**.
+If your Web app config omits `storageBucket`, leave that value blank.
 
-The default emulator URLs use the app's hostname and scheme with ports 9099
-and 9000. If the browser reaches either service at a different origin, set its
-URL in `.env.development.local` or the hosting environment before starting the
-app. An HTTPS app needs HTTPS emulator URLs.
-
-| Optional variable | Service |
-| --- | --- |
-| `REACT_APP_FIREBASE_AUTH_EMULATOR_URL` | Authentication |
-| `REACT_APP_FIREBASE_DATABASE_EMULATOR_URL` | Realtime Database |
-
-The app adds the database namespace automatically.
-
-## Development with a live Firebase project
-
-Run `npm start` after installing the app dependencies. Supply your development
-Firebase web app values in environment settings or `.env.local`:
-
-```
-REACT_APP_API_KEY=XXXXxxxx
-REACT_APP_AUTH_DOMAIN=xxxxXXXX.firebaseapp.com
-REACT_APP_DATABASE_URL=https://xxxXXXX.firebaseio.com
-REACT_APP_PROJECT_ID=xxxxXXXX
-REACT_APP_STORAGE_BUCKET=xxxxXXXX.appspot.com
-REACT_APP_MESSAGING_SENDER_ID=xxxxXXXX
-REACT_APP_APP_ID=xxxxXXXX
+```dotenv
+VITE_FIREBASE_API_KEY=<apiKey>
+VITE_FIREBASE_AUTH_DOMAIN=<authDomain>
+VITE_FIREBASE_DATABASE_URL=<databaseURL>
+VITE_FIREBASE_PROJECT_ID=<projectId>
+VITE_FIREBASE_STORAGE_BUCKET=<storageBucket>
+VITE_FIREBASE_MESSAGING_SENDER_ID=<messagingSenderId>
+VITE_FIREBASE_APP_ID=<appId>
 ```
 
-`REACT_APP_MEASUREMENT_ID` is optional. Production builds use the live Firebase
-configuration.
+The browser receives these web settings. Keep service-account keys, OAuth
+secrets, and test passwords out of `VITE_*` variables and Git.
 
-## Tests and build
+### 3. Run the app
 
 ```sh
-npm test -- --watchAll=false --runInBand
-npm run build
+npm start
 ```
 
-The production build is written to `build/`.
+Open [localhost:3000](http://localhost:3000). To check that Firebase is
+working, create a test account and save a sample budget.
+
+## Tests
+
+Run `npm test` for the unit tests.
+
+## License
+
+[MIT](LICENSE)

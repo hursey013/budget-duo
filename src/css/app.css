@@ -1,0 +1,52 @@
+@import "tailwindcss";
+@source not "../../tools";
+@source not "../../e2e";
+
+@theme {
+  --color-blue: #041d59;
+  --color-grey: #6e7d95;
+  --color-grey-light: #f1f5f8;
+  --color-teal: #2ad9c2;
+  --color-teal-dark: #00a1a7;
+  --color-teal-light: #00ebcb;
+  --breakpoint-xl: 80rem;
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 10%), 0 1px 2px 0 rgb(0 0 0 / 6%);
+}
+
+@layer base {
+  body {
+    min-height: 100vh;
+    background: linear-gradient(145deg, var(--color-teal-dark), var(--color-blue)) fixed;
+    color: var(--color-grey);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@utility container {
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @variant 2xl {
+    max-width: var(--breakpoint-xl);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .budget-row-enter,
+  .budget-row-exit-active {
+    opacity: 0;
+  }
+
+  .budget-row-enter-active {
+    opacity: 1;
+    transition: opacity 500ms ease-in;
+  }
+
+  .budget-row-exit-active {
+    transition: opacity 300ms ease-in;
+  }
+}

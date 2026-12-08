@@ -1,12 +1,11 @@
 import {
   AUTH_USER_SET,
-  IS_REDIRECT,
   IS_DIRTY,
   IS_SAVING
 } from '../actions/session';
 
 const initialState = {
-  isRedirect: false,
+  authUser: null,
   isDirty: false,
   isSaving: false
 };
@@ -17,11 +16,6 @@ export default function session(state = initialState, action) {
       return {
         ...state,
         authUser: action.authUser
-      };
-    case IS_REDIRECT:
-      return {
-        ...state,
-        isRedirect: action.isRedirect
       };
     case IS_DIRTY:
       return {
