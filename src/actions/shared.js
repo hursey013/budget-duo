@@ -1,4 +1,4 @@
-import { isDirty } from './session';
+import { isDirty, isSampleBudget } from './session';
 import { SAMPLE } from '../constants/sample';
 import { receiveIncomes } from './incomes';
 import { receiveExpenses } from './expenses';
@@ -23,6 +23,8 @@ export const handleFirebaseData = (uid, firebase) => {
 
         const { incomes = {}, expenses = {}, split, lastSaved } = budget;
 
+        dispatch(isSampleBudget(false));
+
         dispatch(split ? receiveSplit(split) : resetSplit());
         dispatch(
           receiveIncomes(lastSaved ? incomes : convertLegacyIncomes(incomes))
@@ -37,6 +39,7 @@ export const handleFirebaseData = (uid, firebase) => {
 };
 
 export const restoreGuestBudget = ({ incomes, expenses, split }) => dispatch => {
+  dispatch(isSampleBudget(false));
   dispatch(receiveIncomes(incomes ?? {}));
   dispatch(receiveExpenses(expenses ?? {}));
   dispatch(split ? receiveSplit(split) : resetSplit());
@@ -58,6 +61,7 @@ export const handleSampleData = firebase => (dispatch, getState) => {
       )
     )
   );
+  dispatch(isSampleBudget(true));
 };
 
 export const convertLegacyIncomes = incomes => {

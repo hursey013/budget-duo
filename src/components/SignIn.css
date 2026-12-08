@@ -21,6 +21,14 @@
   outline-offset: 4px;
 }
 
+.signin-guest-note {
+  width: min(100%, 352px);
+  margin-bottom: 16px;
+  font-size: 0.875rem;
+  text-align: center;
+  text-wrap: pretty;
+}
+
 .signin-chooser {
   display: grid;
   gap: 15px;

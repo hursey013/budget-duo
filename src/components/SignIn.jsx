@@ -12,7 +12,7 @@ import {
   signInWithPopup,
   signInWithRedirect
 } from 'firebase/auth';
-import { useStore } from 'react-redux';
+import { useSelector, useStore } from 'react-redux';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { restoreGuestBudget } from '../actions/shared';
@@ -29,7 +29,7 @@ const accountConflict = new Set([
   'auth/provider-already-linked'
 ]);
 
-function providerError(error, redirect = false) {
+function providerError(error) {
   if (accountConflict.has(error.code)) {
     return 'This account uses a different sign-in method. If you already use an email and password for this account, sign in with those to access your saved budget.';
   }
@@ -39,9 +39,7 @@ function providerError(error, redirect = false) {
   if (error.code === 'auth/popup-blocked') {
     return 'Allow pop-ups for BudgetDuo, then try again.';
   }
-  return redirect
-    ? 'Could not finish signing in after returning from the provider. Try again.'
-    : 'Could not sign in with that provider. Try again.';
+  return 'Google sign-in didn’t finish. Try again.';
 }
 
 function readDraft(key) {
@@ -64,6 +62,9 @@ function writeDraft(key, draft) {
 
 function SignInScreen({ firebase }) {
   const store = useStore();
+  const hasGuestEdits = useSelector(({ incomes, session }) =>
+    session.isDirty && !session.authUser && Object.keys(incomes).length > 0
+  );
   const navigate = useNavigate();
   const [showEmail, setShowEmail] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -132,7 +133,7 @@ function SignInScreen({ firebase }) {
     } else if (redirectError || draft?.redirect) {
       writeDraft(firebase.draftKey, null);
       if (draft?.budget && !auth.currentUser) store.dispatch(restoreGuestBudget(draft.budget));
-      setMessage(providerError(redirectError ?? { code: 'auth/user-cancelled' }, true));
+      setMessage(providerError(redirectError ?? { code: 'auth/user-cancelled' }));
     } else {
       writeDraft(firebase.draftKey, null);
       if (auth.currentUser) goHome();
@@ -183,6 +184,12 @@ function SignInScreen({ firebase }) {
           </Link>
         )}
       </h1>
+      {hasGuestEdits && !firebase.auth.currentUser && !pendingBudget && (
+        <p className="signin-guest-note">
+          Signing in opens the budget for your account. If you create a new
+          account, you can bring this budget with you.
+        </p>
+      )}
       {pendingBudget ? (
         <div className="signin-feedback" aria-busy={busy}>
           <p role="alert">{message}</p>

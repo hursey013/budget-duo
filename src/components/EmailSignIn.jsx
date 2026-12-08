@@ -3,7 +3,7 @@ import { createUserWithEmailAndPassword, sendPasswordResetEmail } from '@firebas
 import { Button, useUI } from '@firebase-oss/ui-react';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 
-const resetNotice = 'If an account uses that email, you’ll receive a reset link.';
+const resetNotice = 'If there’s an account for that email, we’ll send a link to reset your password.';
 const modes = {
   signin: { heading: 'Sign in with email', submit: 'Sign in' },
   signup: { heading: 'Create an account', submit: 'Create account' },
@@ -56,7 +56,7 @@ export default function EmailSignIn({ firebase, getGuestBudget, onSuccess, onBus
         setMessage({ text: resetNotice, role: 'status' });
       } else {
         const text = {
-          signin: 'Could not sign in. Check your email and password and try again.',
+          signin: 'Check your email and password, then try again.',
           signup: 'Could not create the account. Check the email and password or try signing in.',
           reset: 'Could not send a reset link. Check your email and try again.'
         }[mode];

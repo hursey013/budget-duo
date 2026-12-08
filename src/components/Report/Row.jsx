@@ -14,7 +14,7 @@ class Row extends Component {
     this.setState(state => ({ expanded: !state.expanded }));
   };
 
-  toPaymentInteval = (amount, interval) => {
+  toPaymentInterval = (amount, interval) => {
     return amount
       .multiply(12)
       .divide(interval)
@@ -29,6 +29,7 @@ class Row extends Component {
       <button
         className={`flex items-center flex-wrap w-full py-4 ${className || 'border-b border-teal'} text-left`}
         onClick={this.handleClick}
+        aria-expanded={expanded}
       >
         <span className="w-1/4 px-2 flex items-center">
           {color && (
@@ -42,9 +43,9 @@ class Row extends Component {
         <span className="w-1/4 px-2 text-right font-bold">
           {toPercentage(percentage)}
         </span>
-        <span className="w-5/12 px-2 text-right truncate">
+        <span className="w-5/12 px-2 text-right wrap-anywhere">
           <span className="font-bold">{amount.toFormat('$0,0.00')}</span>
-          /mo
+          <span className="sr-only"> per month</span>
         </span>
         <span className="w-1/12 px-2 text-right">
           <FontAwesomeIcon
@@ -54,15 +55,15 @@ class Row extends Component {
         </span>
         {expanded && (
           <span className="w-11/12 px-2 text-right text-sm mr-auto">
-            <div className="py-1">
-              {this.toPaymentInteval(amount, 26)} / bi-weekly
-            </div>
-            <div className="py-1">
-              {this.toPaymentInteval(amount, 24)} / bi-monthly
-            </div>
-            <div className="py-1">
-              {this.toPaymentInteval(amount, 1)} / annually
-            </div>
+            <span className="block py-1">
+              {this.toPaymentInterval(amount, 26)} every two weeks
+            </span>
+            <span className="block py-1">
+              {this.toPaymentInterval(amount, 24)} twice a month
+            </span>
+            <span className="block py-1">
+              {this.toPaymentInterval(amount, 1)} per year
+            </span>
           </span>
         )}
       </button>

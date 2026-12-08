@@ -14,7 +14,7 @@ const Split = ({ split, onUpdateSplit }) => {
 
   return (
     <>
-      <h2 className="text-2xl font-normal mb-4">Divide our expenses</h2>
+      <h2 className="text-2xl font-normal mb-4">Choose how to split expenses</h2>
       <div className="flex -mx-2">
         <ul className="w-2/3 px-2 list-none mb-8">
           {OPTIONS.map(option => (

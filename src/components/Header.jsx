@@ -10,24 +10,25 @@ import * as ROUTES from '../constants/routes';
 import logo from '../images/logo.svg';
 import Button from './Inputs/Button';
 import Save from './Save';
-import TransitionGroup from './TransitionGroup';
 
 const Text = props => <span {...props} className="hidden lg:inline-block mr-2 italic text-white" />;
 
-const NavigationAuth = ({ firebase, isDirty }) => (
-  <div>
-    <TransitionGroup component="span">
-      {isDirty ? <Text key={isDirty}>You have unsaved changes!</Text> : null}
-    </TransitionGroup>
+const NavigationAuth = ({ firebase }) => (
+  <>
     <Save />
-    <Button onClick={firebase.signOut} $outline className="inline-block">
+    <Button
+      onClick={firebase.signOut}
+      $outline
+      aria-label="Sign out"
+      className="col-start-3 row-start-1 justify-center gap-2 lg:col-start-4"
+    >
       <FontAwesomeIcon
         icon={faSignOutAlt}
-        className="fill-current w-4 h-4 sm:hidden"
+        className="fill-current w-4 h-4 shrink-0"
       />
       <span className="hidden sm:inline-block">Sign out</span>
     </Button>
-  </div>
+  </>
 );
 
 const NavigationNonAuth = () => (
@@ -40,14 +41,16 @@ const NavigationNonAuth = () => (
 );
 
 const Header = ({ session, firebase }) => (
-  <header className="mb-4 lg:mb-8 flex items-center justify-between">
-    <h1>
+  <header className={`mb-4 items-center lg:mb-8 ${session.authUser
+    ? 'grid grid-cols-[minmax(0,1fr)_auto_auto] gap-x-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,auto)_auto_auto]'
+    : 'flex justify-between'}`}>
+    <h1 className="col-start-1 row-start-1">
       <Link to={ROUTES.HOME}>
         <img src={logo} width="142" height="24" alt="BudgetDuo" />
       </Link>
     </h1>
     {session.authUser ? (
-      <NavigationAuth firebase={firebase} isDirty={session.isDirty} />
+      <NavigationAuth key={session.authUser.uid} firebase={firebase} />
     ) : (
       <NavigationNonAuth />
     )}
