@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "budget-duo"
+    "default": "budget-duo-dev-c3bf0",
+    "dev": "budget-duo-dev-c3bf0",
+    "prod": "budget-duo"
   }
 }
